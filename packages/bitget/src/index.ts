@@ -1,4 +1,4 @@
-import type { WalletInit, EIP1193Provider } from '@web3-onboard/common'
+import type { WalletInit, EIP1193Provider } from '@subwallet-connect/common'
 
 let bitgetWalletDependencies: any = null
 let bitgetWalletAdapter: any = null
@@ -23,6 +23,7 @@ function bitgetWallet(): WalletInit {
   return () => {
     return {
       label: 'Bitget Wallet',
+      type : 'evm',
       getIcon: async () => {
         const { WalletInfo } = await loadBitgetWalletDependencies()
         return WalletInfo.logolist.svg[256];
@@ -31,7 +32,6 @@ function bitgetWallet(): WalletInit {
         const {
           currentProvider,
           getIsInstall,
-          getDownload,
           installWalletMessage
         } = await loadBitgetWalletDependencies()
 
@@ -39,7 +39,6 @@ function bitgetWallet(): WalletInit {
         if (getIsInstall()) {
           provider = currentProvider()
         } else {
-          window.open(getDownload(), '_blank')
           throw new Error(installWalletMessage)
         }
         return { provider }

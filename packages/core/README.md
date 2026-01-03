@@ -1,8 +1,8 @@
-<a href="https://onboard.blocknative.com/">
+<a href="https://web3onboard.thirdweb.com/">
   <img alt="Web3-Onboard UI Components" src="https://github.com/blocknative/web3-onboard/blob/develop/assets/core.svg?raw=true" />
 </a>
 
-# @web3-onboard/core
+# @subwallet-connect/core
 
 This is the core package that contains all of the UI and logic to be able to seamlessly connect user's wallets to your app and track the state of those wallets. Onboard no longer contains any wallet specific code, so wallets need to be passed in upon initialization.
 
@@ -38,25 +38,25 @@ Checkout our full library of quick start examples for connecting and interacting
 
 Install the core module:
 
-`npm i @web3-onboard/core`
+`npm i @subwallet-connect/core`
 
 If you would like to support all wallets, then you can install all of the wallet modules:
 
 ```bash
-npm i @web3-onboard/coinbase @web3-onboard/fortmatic @web3-onboard/gnosis @web3-onboard/infinity-wallet @web3-onboard/trust
-@web3-onboard/injected-wallets @web3-onboard/keepkey @web3-onboard/keystone
-@web3-onboard/ledger @web3-onboard/magic @web3-onboard/portis @web3-onboard/torus
-@web3-onboard/trezor @web3-onboard/walletconnect @web3-onboard/web3auth
-@web3-onboard/dcent @web3-onboard/sequence @web3-onboard/enkrypt
-@web3-onboard/mew-wallet @web3-onboard/uauth @web3-onboard/zeal @web3-onboard/frontier
+npm i @subwallet-connect/coinbase @subwallet-connect/fortmatic @subwallet-connect/gnosis @subwallet-connect/infinity-wallet @subwallet-connect/trust
+@subwallet-connect/injected-wallets @subwallet-connect/keepkey @subwallet-connect/keystone
+@subwallet-connect/ledger @subwallet-connect/magic @subwallet-connect/portis @subwallet-connect/torus
+@subwallet-connect/trezor @subwallet-connect/walletconnect @subwallet-connect/web3auth
+@subwallet-connect/dcent @subwallet-connect/sequence @subwallet-connect/enkrypt
+@subwallet-connect/mew-wallet @subwallet-connect/uauth @subwallet-connect/zeal @subwallet-connect/frontier
 ```
 
 Note:
 
 - All wallet modules (except for `injected-wallets`) require extra dependencies and may require polyfilling the node built in modules for the browser. See the [Build Environments](#build-environments) section for more info
-- **If using React** you may be interested in checking out the React Hooks package here - https://www.npmjs.com/package/@web3-onboard/react
-- **If using Solid** you may be interested in checking out the Solid package here - https://www.npmjs.com/package/@web3-onboard/solid
-- **If using Vue** you may be interested in checking out the Vue package here - https://www.npmjs.com/package/@web3-onboard/vue
+- **If using React** you may be interested in checking out the React Hooks package here - https://www.npmjs.com/package/@subwallet-connect/react
+- **If using Solid** you may be interested in checking out the Solid package here - https://www.npmjs.com/package/@subwallet-connect/solid
+- **If using Vue** you may be interested in checking out the Vue package here - https://www.npmjs.com/package/@subwallet-connect/vue
 
 ## Initialization
 
@@ -88,12 +88,6 @@ type InitOptions = {
    * Customize the account center UI
    */
   accountCenter?: AccountCenterOptions
-  /**
-   * Opt in to Blocknative value add services (transaction updates) by providing
-   * your Blocknative API key, head to https://explorer.blocknative.com/account to sign
-   * up for free
-   */
-  apiKey?: string
   /**
    * Transaction notification options
    */
@@ -260,9 +254,9 @@ type ConnectModalOptions = {
    */
   removeIDontHaveAWalletInfoLink?: boolean
   /**
-   * @deprecated Has no effect unless `@web3-onboard/unstoppable-resolution`
+   * @deprecated Has no effect unless `@subwallet-connect/unstoppable-resolution`
    * package has been added and passed into the web3-onboard initialization
-   * In this case remove the `@web3-onboard/unstoppable-resolution` package
+   * In this case remove the `@subwallet-connect/unstoppable-resolution` package
    * to remove unstoppableDomain resolution support
    */
   disableUDResolution?: boolean
@@ -302,9 +296,12 @@ type disableFontDownload = boolean // defaults to false
 
 **`i18n`**
 An object that defines the display text for different locales. Can also be used to override the default text. To override the default text, pass in a object for the `en` locale.
+Currently there is built-in support for:
+- English (`en`) - Default
+- Simplified Chinese (`zh`)
 
 ```typescript
-type Locale = string // eg 'en', 'es'
+type Locale = string // eg 'en', 'zh', 'es'
 type i18nOptions = Record<Locale, i18n>
 ```
 
@@ -414,12 +411,10 @@ type AccountCenterPosition =
 
 **`notify`**
 
-Notify is a feature that provides transaction notifications for all connected wallets on the current blockchain. This document will provide you with an overview of Notify and guide you through the process of integrating it into your decentralized application (DApp).
+Notify is a feature that provides DApps with the ability to send custom messages to the client. This document will provide you with an overview of Notify and guide you through the process of integrating it into your decentralized application (dapp). Check out the [customNotifications API docs for examples and code snippets](#customnotification). 
 
 <img alt="Notify UI Components" src="https://github.com/blocknative/web3-onboard/blob/develop/assets/notify-example.png?raw=true" />
 
-To enable transaction notifications and updates simply add your Blocknative `apiKey`([sign up for free](https://explorer.blocknative.com/account)) to the web3-onboard configurations as the value to the `apiKey` prop and thats it!
-Transaction notifications will be shown for all transactions occurring on supported chains for all of the users connected wallets.
 When switching chains, the previous chain listeners remain active for 60 seconds to allow the capture and report of any remaining transactions that may be in flight.
 
 Notifications are by default positioned in the same location as the Account Center (if enabled) or can be positioned separately using the `position` property.
@@ -429,7 +424,6 @@ Notifications are by default positioned in the same location as the Account Cent
 | Property             | Type            | Description                                                   |
 | -------------------- | --------------- | ------------------------------------------------------------- |
 | `enabled`            | boolean         | Indicates whether transaction notifications will be displayed |
-| `transactionHandler` | function        | Optional callback for customizations of notifications         |
 | `position`           | CommonPositions | Position of the notification on the screen                    |
 
 ##### **Position Options**
@@ -441,9 +435,6 @@ Notifications are by default positioned in the same location as the Account Cent
 
 Both `desktop` and `mobile` configurations are of type `Notify`.
 
-###### **Transaction Handler**
-
-The `transactionHandler` is a callback that receives an object of type `EthereumTransactionData`. Based on the data received, the handler can return a custom `Notification` object or a boolean value (false to disable the notification for the current event or undefined for a default notification).
 
 ##### **Customizing Notification**
 
@@ -474,10 +465,6 @@ const { unsubscribe } = wallets.subscribe(update =>
 unsubscribe()
 ```
 
-##### **Notifications as Toast Messages**
-
-The Notifications messages can also be used to send fully customized Dapp toast messages and updated. Check out the [customNotifications API docs for examples and code snippets](#customnotification)
-
 ```javascript
 const wallets = onboard.state.select('notifications')
 const { unsubscribe } = wallets.subscribe(update =>
@@ -495,21 +482,10 @@ type NotifyOptions = {
 }
 type Notify = {
   enabled: boolean // default: true
-  /**
-   * Callback that receives all transaction events
-   * Return a custom notification based on the event
-   * Or return false to disable notification for this event
-   * Or return undefined for a default notification
-   */
-  transactionHandler?: (
-    event: EthereumTransactionData
-  ) => TransactionHandlerReturn
   position: CommonPositions
 }
 
 type CommonPositions = 'topRight' | 'bottomRight' | 'bottomLeft' | 'topLeft'
-
-type TransactionHandlerReturn = CustomNotification | boolean | void
 
 type CustomNotification = Partial<Omit<Notification, 'id' | 'startTime'>>
 
@@ -548,7 +524,7 @@ type NotificationType = 'pending' | 'success' | 'error' | 'hint'
 
 declare type Network =
   | 'main'
-  | 'goerli'
+  | 'sepolia'
   | 'matic-main'
   | 'matic-mumbai'
   | 'local'
@@ -568,18 +544,16 @@ interface UpdateNotification {
 Putting it all together, here is an example initialization with the injected wallet modules:
 
 ```javascript
-import Onboard from '@web3-onboard/core'
-import injectedModule from '@web3-onboard/injected-wallets'
+import Onboard from '@subwallet-connect/core'
+import injectedModule from '@subwallet-connect/injected-wallets'
 
 const injected = injectedModule()
 
 // Only one RPC endpoint required per chain
 const ETH_MAINNET_RPC = `https://mainnet.infura.io/v3/${INFURA_KEY}` || `https://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_KEY}`
-const ETH_GOERLI_RPC = `https://goerli.infura.io/v3/${INFURA_ID}` || `https://eth-goerli.g.alchemy.com/v2/${ALCHEMY_KEY}`
 
 const onboard = Onboard({
-  // head to https://explorer.blocknative.com/account to sign up for free
-  apiKey: 'xxx387fb-bxx1-4xxc-a0x3-9d37e426xxxx'
+  // This javascript object is unordered meaning props do not require a certain order
   wallets: [injected],
   chains: [
     {
@@ -593,12 +567,6 @@ const onboard = Onboard({
       token: 'ETH',
       label: 'Sepolia',
       rpcUrl: 'https://rpc.sepolia.org/'
-    },
-    {
-      id: '0x5',
-      token: 'ETH',
-      label: 'Goerli',
-      rpcUrl: ETH_GOERLI_RPC
     },
     {
       id: 42161,
@@ -635,6 +603,12 @@ const onboard = Onboard({
       token: 'FTM',
       label: 'Fantom Mainnet',
       rpcUrl: 'https://rpc.ftm.tools/'
+    },
+    {
+      id: 666666666,
+      token: 'DEGEN',
+      label: 'Degen',
+      rpcUrl: 'https://rpc.degen.tips'
     }
   ],
   appMetadata: {
@@ -650,28 +624,10 @@ const onboard = Onboard({
   notify: {
     desktop: {
       enabled: true,
-      transactionHandler: transaction => {
-        console.log({ transaction })
-        if (transaction.eventCode === 'txPool') {
-          return {
-            type: 'success',
-            message: 'Your transaction from #1 DApp is in the mempool',
-          }
-        }
-      },
       position: 'bottomLeft'
     },
     mobile: {
       enabled: true,
-      transactionHandler: transaction => {
-        console.log({ transaction })
-        if (transaction.eventCode === 'txPool') {
-          return {
-            type: 'success',
-            message: 'Your transaction from #1 DApp is in the mempool',
-          }
-        }
-      },
       position: 'topRight'
     }
   },
@@ -793,7 +749,13 @@ type WalletState = {
   accounts: Account[]
   chains: ConnectedChain[]
   instance?: unknown
-}
+  /**
+   * WAGMI Connector object
+   * Can be used to leverage all WAGMI functions from
+   * the @web3-onboard/wagmi module
+   * See https://www.npmjs.com/package/@web3-onboard/wagmi for more details
+   */
+  wagmiConnector?: Connector}
 
 type Account = {
   address: string
@@ -881,10 +843,10 @@ A limited subset of internal actions are exposed to update the Onboard state.
 For updating the wallets that are displayed in the wallet selection modal. This can be used if the wallets you want to support is conditional on another user action within your app. The `setWalletModules` action is called with an updated array of wallets (the same wallets that are passed in on initialization)
 
 ```typescript
-import Onboard from '@web3-onboard/core'
-import injectedModule from '@web3-onboard/injected-wallets'
-import ledgerModule from '@web3-onboard/ledger'
-import trezorModule from '@web3-onboard/trezor'
+import Onboard from '@subwallet-connect/core'
+import injectedModule from '@subwallet-connect/injected-wallets'
+import ledgerModule from '@subwallet-connect/ledger'
+import trezorModule from '@subwallet-connect/trezor'
 
 const injected = injectedModule()
 const ledger = ledgerModule()
@@ -935,8 +897,8 @@ The function also accepts a custom built `ThemingMap` object that contains all o
 Example:
 
 ```typescript
-import Onboard from '@web3-onboard/core'
-import injectedModule from '@web3-onboard/injected-wallets'
+import Onboard from '@subwallet-connect/core'
+import injectedModule from '@subwallet-connect/injected-wallets'
 
 const injected = injectedModule()
 
@@ -1007,28 +969,10 @@ If you need to update your notify configuration after initialization, you can do
 onboard.state.actions.updateNotify({
   desktop: {
     enabled: true,
-    transactionHandler: transaction => {
-      console.log({ transaction })
-      if (transaction.eventCode === 'txPool') {
-        return {
-          type: 'success',
-          message: 'Your transaction from #1 DApp is in the mempool'
-        }
-      }
-    },
     position: 'bottomLeft'
   },
   mobile: {
     enabled: true,
-    transactionHandler: transaction => {
-      console.log({ transaction })
-      if (transaction.eventCode === 'txPool') {
-        return {
-          type: 'success',
-          message: 'Your transaction from #1 DApp is in the mempool'
-        }
-      }
-    },
     position: 'topRight'
   }
 })
@@ -1050,72 +994,6 @@ The `customNotification` method also returns a `dismiss` method that is called w
 | `autoDismiss` | number   | Time (in ms) after which the notification will be dismissed |
 | `link`        | string   | Adds a link to the transaction hash                         |
 | `onClick`     | function | onClick handler for the notification element                |
-
-**`preflightNotifications`**
-
-Notify can be used to deliver standard notifications along with preflight updates by passing a `PreflightNotificationsOptions` object to the `preflightNotifications` API action.
-
-<img alt="Web3-Onboard UI Components" src="https://github.com/blocknative/web3-onboard/blob/develop/assets/notify-preflight-example.png?raw=true" />
-
-Preflight event types include:
-
-- `txRequest` : Alert user there is a transaction request awaiting confirmation by their wallet
-- `txAwaitingApproval` : A previous transaction is awaiting confirmation
-- `txConfirmReminder` : Reminder to confirm a transaction to continue - configurable with the `txApproveReminderTimeout` property; defaults to 15 seconds
-- `nsfFail` : The user has insufficient funds for transaction (requires `gasPrice`, `estimateGas`, `balance`, `txDetails.value`)
-- `txError` : General transaction error (requires `sendTransaction`)
-- `txSendFail` : The user rejected the transaction (requires `sendTransaction`)
-- `txUnderpriced` : The gas price for the transaction is too low (requires `sendTransaction`)
-
-This API call will return a promise that resolves to the transaction hash (if `sendTransaction` resolves the transaction hash and is successful), the internal notification id (if no `sendTransaction` function is provided) or return nothing if an error occurs or `sendTransaction` is not provided or doesn't resolve to a string.
-
-Example:
-
-```typescript copy
-const balanceValue = Object.values(balance)[0]
-// if using ethers v6 this is:
-// ethersProvider = new ethers.BrowserProvider(wallet.provider, 'any')
-const ethersProvider = new ethers.providers.Web3Provider(provider, 'any')
-
-const signer = ethersProvider.getSigner()
-const txDetails = {
-  to: toAddress,
-  value: 100000000000000
-}
-
-const sendTransaction = () => {
-  return signer.sendTransaction(txDetails).then(tx => tx.hash)
-}
-
-const gasPrice = () => ethersProvider.getGasPrice().then(res => res.toString())
-
-const estimateGas = () => {
-  return ethersProvider.estimateGas(txDetails).then(res => res.toString())
-}
-const transactionHash = await onboard.state.actions.preflightNotifications({
-  sendTransaction,
-  gasPrice,
-  estimateGas,
-  balance: balanceValue,
-  txDetails: txDetails
-})
-console.log(transactionHash)
-```
-
-```typescript
-interface PreflightNotificationsOptions {
-  sendTransaction?: () => Promise<string | void>
-  estimateGas?: () => Promise<string>
-  gasPrice?: () => Promise<string>
-  balance?: string | number
-  txDetails?: {
-    value: string | number
-    to?: string
-    from?: string
-  }
-  txApproveReminderTimeout?: number // defaults to 15 seconds if not specified
-}
-```
 
 **`updateAccountCenter`**
 If you need to update your Account Center configuration after initialization, you can call the `updateAccountCenter` function with the new configuration
@@ -1559,7 +1437,7 @@ const config = {
       },
       build: {
         rollupOptions: {
-          external: ['@web3-onboard/*'],
+          external: ['@subwallet-connect/*'],
           plugins: [nodePolyfills({ crypto: true, http: true })]
         },
         commonjsOptions: {
@@ -1569,9 +1447,9 @@ const config = {
       optimizeDeps: {
         exclude: ['@ethersproject/hash', 'wrtc', 'http'],
         include: [
-          '@web3-onboard/core',
-          '@web3-onboard/gas',
-          '@web3-onboard/sequence',
+          '@subwallet-connect/core',
+          '@subwallet-connect/gas',
+          '@subwallet-connect/sequence',
           'js-sha3',
           '@ethersproject/bignumber'
         ]
@@ -1647,7 +1525,7 @@ const config: UserConfig = {
   },
   build: {
     rollupOptions: {
-      external: ['@web3-onboard/*'],
+      external: ['@subwallet-connect/*'],
       plugins: [
         nodePolyfills({ include: ['crypto', 'http'] }),
         inject({ Buffer: ['buffer', 'Buffer'] })
@@ -1660,11 +1538,13 @@ const config: UserConfig = {
   optimizeDeps: {
     exclude: ['@ethersproject/hash', 'wrtc', 'http'],
     include: [
-      '@web3-onboard/core',
-      '@web3-onboard/gas',
-      '@web3-onboard/sequence',
+      '@subwallet-connect/core',
+      '@subwallet-connect/gas',
+      '@subwallet-connect/sequence',
       'js-sha3',
-      '@ethersproject/bignumber'
+      '@ethersproject/bignumber',
+      '@safe-global/safe-apps-sdk',
+      '@safe-global/safe-apps-provider'
     ],
     esbuildOptions: {
       // Node.js global to browser globalThis
@@ -1742,7 +1622,7 @@ export default {
   },
   build: {
     rollupOptions: {
-      external: ['@web3-onboard/*'],
+      external: ['@subwallet-connect/*'],
       plugins: [
         nodePolyfills({ include: ['crypto', 'http'] }),
         inject({ Buffer: ['buffer', 'Buffer'] })
@@ -1755,9 +1635,9 @@ export default {
   optimizeDeps: {
     exclude: ['@ethersproject/hash', 'wrtc', 'http'],
     include: [
-      '@web3-onboard/core',
-      '@web3-onboard/gas',
-      '@web3-onboard/sequence',
+      '@subwallet-connect/core',
+      '@subwallet-connect/gas',
+      '@subwallet-connect/sequence',
       'js-sha3',
       '@ethersproject/bignumber'
     ],

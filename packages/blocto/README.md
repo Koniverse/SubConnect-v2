@@ -1,4 +1,4 @@
-# @web3-onboard/blocto
+# @subwallet-connect/blocto
 
 ## Wallet module for connecting Blocto SDK to web3-onboard
 
@@ -6,13 +6,13 @@ See [Blocto Developer Docs](https://docs.blocto.app/blocto-sdk/javascript-sdk/ev
 
 ### Install
 
-`npm i @web3-onboard/blocto`
+`npm i @subwallet-connect/blocto`
 
 ## Usage
 
 ```typescript
-import Onboard from '@web3-onboard/core'
-import bloctoModule from '@web3-onboard/blocto'
+import Onboard from '@subwallet-connect/core'
+import bloctoModule from '@subwallet-connect/blocto'
 
 // initialize the module with options
 const blocto = bloctoModule()
@@ -31,7 +31,7 @@ console.log(connectedWallets)
 
 ## Build Environments
 
-For build env configurations and setups please see the Build Env section [here](https://onboard.blocknative.com/docs/modules/core#build-environments)
+For build env configurations and setups please see the Build Env section [here](https://web3onboard.thirdweb.com/docs/modules/core#build-environments)
 
 ### Webpack 4
 
