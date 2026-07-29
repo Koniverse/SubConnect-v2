@@ -3,8 +3,8 @@ import {
   WalletInit,
   EIP1193Provider,
   ProviderAccounts
-} from '@web3-onboard/common'
-import type { EthereumProvider as LedgerEthereumProvider } from '@ledgerhq/connect-kit/dist/umd/index.js'
+} from '@subwallet-connect/common'
+import type { EthereumProvider as LedgerEthereumProvider } from '@ledgerhq/connect-kit-loader'
 import { isHexString, LedgerOptionsWCv2 } from './index.js'
 import type { JQueryStyleEventEmitter } from 'rxjs/internal/observable/fromEvent'
 
@@ -15,9 +15,7 @@ const defaultOptionalMethods = [
   'personal_sign',
   'eth_sign',
   'eth_signTypedData',
-  'eth_signTypedData_v4',
-  'wallet_addEthereumChain',
-  'wallet_switchEthereumChain'
+  'eth_signTypedData_v4'
 ]
 
 function ledger(options?: LedgerOptionsWCv2): WalletInit {
@@ -29,11 +27,17 @@ function ledger(options?: LedgerOptionsWCv2): WalletInit {
 
   return () => {
     return {
+      type : 'evm',
       label: 'Ledger',
       getIcon: async () => (await import('./icon.js')).default,
       getInterface: async ({ chains, EventEmitter }) => {
-        const connectKit = await import('@ledgerhq/connect-kit/dist/umd')
+        const {
+          loadConnectKit,
+          SupportedProviders,
+          SupportedProviderImplementations
+        } = await import('@ledgerhq/connect-kit-loader')
 
+        const connectKit = await loadConnectKit()
         if (options?.enableDebugLogs) {
           connectKit.enableDebugLogs()
         }
@@ -51,7 +55,7 @@ function ledger(options?: LedgerOptionsWCv2): WalletInit {
             : defaultOptionalMethods
 
         const checkSupportResult = connectKit.checkSupport({
-          providerType: connectKit.SupportedProviders.Ethereum,
+          providerType: SupportedProviders.Ethereum,
           walletConnectVersion: 2,
           projectId: options?.projectId,
           chains: requiredChains,
@@ -76,7 +80,7 @@ function ledger(options?: LedgerOptionsWCv2): WalletInit {
         // return the Ledger Extension provider
         if (
           checkSupportResult.providerImplementation ===
-          connectKit.SupportedProviderImplementations.LedgerConnect
+          SupportedProviderImplementations.LedgerConnect
         ) {
           return {
             provider: instance
@@ -84,7 +88,7 @@ function ledger(options?: LedgerOptionsWCv2): WalletInit {
         }
 
         const { ProviderRpcError, ProviderRpcErrorCode } = await import(
-          '@web3-onboard/common'
+          '@subwallet-connect/common'
         )
         const { default: EthereumProvider } = await import(
           '@walletconnect/ethereum-provider'
@@ -102,8 +106,11 @@ function ledger(options?: LedgerOptionsWCv2): WalletInit {
           public connector: InstanceType<typeof EthereumProvider>
           public chains: Chain[]
           public disconnect: EIP1193Provider['disconnect']
+          // @ts-ignore
           public emit: typeof EventEmitter['emit']
+          // @ts-ignore
           public on: typeof EventEmitter['on']
+          // @ts-ignore
           public removeListener: typeof EventEmitter['removeListener']
 
           private disconnected$: InstanceType<typeof Subject>
@@ -266,6 +273,13 @@ function ledger(options?: LedgerOptionsWCv2): WalletInit {
                       chainId: chainIdObj.chainId
                     }
                   ]
+                })
+              }
+
+              if(!this.connector.session){
+                throw new ProviderRpcError({
+                  code: ProviderRpcErrorCode.UNSUPPORTED_METHOD,
+                  message: `Your session has expired, you need to reload to create a new session.`
                 })
               }
 

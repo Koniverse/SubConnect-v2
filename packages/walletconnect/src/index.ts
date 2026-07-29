@@ -1,5 +1,5 @@
 import { validateWCInitOptions } from './validation.js'
-import type { WalletInit } from '@web3-onboard/common'
+import type { WalletInit } from '@subwallet-connect/common'
 import walletConnect from './walletConnect.js'
 
 import type { WalletConnectOptions } from 'types.js'
@@ -15,7 +15,7 @@ export const isHexString = (value: string | number) => {
 function initWalletConnect(options: WalletConnectOptions): WalletInit {
   if (!options) {
     throw new Error(
-      `WalletConnect requires an initialization object to be passed - see the official docs for an example: https://onboard.blocknative.com/docs/wallets/walletconnect`
+      `WalletConnect requires an initialization object to be passed - see the official docs for an example: https://web3onboard.thirdweb.com/docs/wallets/walletconnect`
     )
   }
   if (options) {

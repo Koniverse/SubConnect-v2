@@ -1,5 +1,4 @@
-import type { WalletInit } from '@web3-onboard/common'
-import v1 from './v1.js'
+import type { WalletInit } from '@subwallet-connect/common'
 import v2 from './v2.js'
 
 export type LedgerOptionsWCv1 = {
@@ -50,10 +49,7 @@ export const isHexString = (value: string | number) => {
 }
 
 function ledger(options?: LedgerOptions): WalletInit {
-  const walletConnectVersion = options?.walletConnectVersion || 2
-  return walletConnectVersion === 1
-    ? v1(options as LedgerOptionsWCv1)
-    : v2(options as LedgerOptionsWCv2)
+  return v2(options as LedgerOptionsWCv2)
 }
 
 export default ledger

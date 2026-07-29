@@ -16,7 +16,7 @@ export const WALLET_NAMES: { [key: string]: string } = {
   detected: 'Detected Wallet',
   meetone: 'MeetOne',
   frame: 'Frame',
-  bitget: 'Bitget Wallet',
+  bitkeep: 'BitKeep',
   sequence: 'Sequence',
   core: 'Core',
   enkrypt: 'Enkrypt',
@@ -30,9 +30,6 @@ export const WALLET_NAMES: { [key: string]: string } = {
   onekey: 'OneKey',
   fordefi: 'Fordefi',
   roninWallet: 'Ronin Wallet',
-  coin98wallet: 'Coin98 Wallet',
-  SubWallet: 'SubWallet',
-  kayros: 'Kayros',
-  foxwallet: "FoxWallet",
-  Lif3Wallet: 'Lif3 Wallet'
+  coin98wallet:'Coin98 Wallet',
+  SubWallet:'SubWallet'
 }

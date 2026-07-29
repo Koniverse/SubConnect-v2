@@ -10,8 +10,8 @@ import {
   chainIdValidation,
   chainValidation,
   validate,
-  AppMetadata
-} from '@web3-onboard/common'
+  type AppMetadata
+} from '@subwallet-connect/common'
 
 import type {
   InitOptions,
@@ -156,7 +156,8 @@ const commonPositions = Joi.string().valid(
   'topRight',
   'bottomRight',
   'bottomLeft',
-  'topLeft'
+  'topLeft',
+  'topCenter'
 )
 
 const gasPriceProbabilities = [70, 80, 90, 95, 99]
@@ -221,7 +222,8 @@ const themeMap = Joi.object({
   '--w3o-text-color': Joi.string(),
   '--w3o-border-color': Joi.string(),
   '--w3o-action-color': Joi.string(),
-  '--w3o-border-radius': Joi.string()
+  '--w3o-border-radius': Joi.string(),
+  '--w3o-background-color-item': Joi.string()
 })
 
 const presetTheme = Joi.string().valid('default', 'dark', 'light', 'system')
@@ -268,7 +270,8 @@ const connectOptions = Joi.object({
 })
 
 const disconnectOptions = Joi.object({
-  label: Joi.string().required()
+  label: Joi.string().required(),
+  type: Joi.string().required()
 }).required()
 
 const secondaryTokenValidation = Joi.object({

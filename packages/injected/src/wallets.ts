@@ -394,6 +394,7 @@ const imtoken: InjectedWalletModule = {
   getIcon: async () => (await import('./icons/imtoken.js')).default,
   getInterface: async () => ({
     provider: createEIP1193Provider(window.ethereum, {
+      wallet_switchEthereumChain: UNSUPPORTED_METHOD,
       eth_selectAccounts: UNSUPPORTED_METHOD
     })
   }),
@@ -503,8 +504,7 @@ const xdefi: InjectedWalletModule = {
   getInterface: async () => ({
     provider: (window as any).xfi && (window as any).xfi.ethereum
   }),
-  platforms: ['all'],
-  externalUrl: ProviderExternalUrl.XDEFI
+  platforms: ['all']
 }
 
 const oneInch: InjectedWalletModule = {
@@ -564,7 +564,7 @@ const rabby: InjectedWalletModule = {
   getInterface: async () => ({
     provider: createEIP1193Provider(window.ethereum)
   }),
-  platforms: ['desktop', 'mobile']
+  platforms: ['desktop']
 }
 
 const mathwallet: InjectedWalletModule = {
@@ -577,17 +577,38 @@ const mathwallet: InjectedWalletModule = {
   platforms: ['all']
 }
 
-const bitget: InjectedWalletModule = {
-  label: ProviderLabel.Bitget,
-  injectedNamespace: InjectedNameSpace.Bitget,
+const gamestop: InjectedWalletModule = {
+  label: ProviderLabel.GameStop,
+  injectedNamespace: InjectedNameSpace.GameStop,
   checkProviderIdentity: ({ provider }) =>
-    !!provider && !!provider['ethereum'][ProviderIdentityFlag.Bitget],
-  getIcon: async () => (await import('./icons/bitget.js')).default,
+    !!provider && !!provider[ProviderIdentityFlag.GameStop],
+  getIcon: async () => (await import('./icons/gamestop.js')).default,
+  getInterface: async () => {
+    const provider = createEIP1193Provider(window.gamestop, {
+      eth_chainId: ({ baseRequest }) =>
+        baseRequest({ method: 'eth_chainId' }).then(
+          id => `0x${parseInt(id).toString(16)}`
+        ),
+      wallet_switchEthereumChain: UNSUPPORTED_METHOD
+    })
+    provider.removeListener = (event, listener) => {}
+    provider.on = (event, listener) => {}
+    return { provider }
+  },
+  platforms: ['desktop']
+}
+
+const bitkeep: InjectedWalletModule = {
+  label: ProviderLabel.BitKeep,
+  injectedNamespace: InjectedNameSpace.BitKeep,
+  checkProviderIdentity: ({ provider }) =>
+    !!provider && !!provider['ethereum'][ProviderIdentityFlag.BitKeep],
+  getIcon: async () => (await import('./icons/bitkeep.js')).default,
   getInterface: async () => ({
     provider: window.bitkeep && window.bitkeep.ethereum
   }),
   platforms: ['all'],
-  externalUrl: ProviderExternalUrl.Bitget
+  externalUrl: ProviderExternalUrl.BitKeep
 }
 
 const sequence: InjectedWalletModule = {
@@ -724,7 +745,7 @@ const okxwallet: InjectedWalletModule = {
   getInterface: async () => ({
     provider: createEIP1193Provider(window.okxwallet)
   }),
-  platforms: ['all'],
+  platforms: ['desktop'],
   externalUrl: ProviderExternalUrl.OKXWallet
 }
 
@@ -796,7 +817,9 @@ const fordefi: InjectedWalletModule = {
   label: ProviderLabel.Fordefi,
   injectedNamespace: InjectedNameSpace.Ethereum,
   checkProviderIdentity: ({ provider }) =>
-    !!provider && !!provider[ProviderIdentityFlag.Fordefi],
+    !!provider &&
+    !!provider[ProviderIdentityFlag.Fordefi] &&
+    !otherProviderFlagsExist(ProviderIdentityFlag.Fordefi, provider),
   getIcon: async () => (await import('./icons/fordefi.js')).default,
   getInterface: getInjectedInterface(ProviderIdentityFlag.Fordefi, true),
   platforms: ['desktop']
@@ -816,10 +839,7 @@ const coin98wallet: InjectedWalletModule = {
     let provider: EIP1193Provider
 
     // check if coin98 is injected into window.ethereum
-    if (
-      ethereumInjectionExists &&
-      window[InjectedNameSpace.Ethereum].isCoin98
-    ) {
+    if (ethereumInjectionExists && window[InjectedNameSpace.Ethereum].isCoin98) {
       provider = window[InjectedNameSpace.Ethereum]
     } else {
       // directly use the window.coin98 injection
@@ -847,45 +867,6 @@ const subwallet: InjectedWalletModule = {
   externalUrl: ProviderExternalUrl.SubWallet
 }
 
-const kayros: InjectedWalletModule = {
-  label: ProviderLabel.Kayros,
-  injectedNamespace: InjectedNameSpace.Kayros,
-  checkProviderIdentity: ({ provider }) =>
-    !!provider && !!provider[ProviderIdentityFlag.Kayros],
-  getIcon: async () => (await import('./icons/kayros.js')).default,
-  getInterface: async () => ({
-    provider: createEIP1193Provider(window.kayros)
-  }),
-  platforms: ['desktop']
-}
-
-const foxwallet: InjectedWalletModule = {
-  label: ProviderLabel.FoxWallet,
-  injectedNamespace: InjectedNameSpace.FoxWallet,
-  checkProviderIdentity: ({ provider }) =>
-    !!provider && !!provider[ProviderIdentityFlag.FoxWallet],
-  getIcon: async () => (await import('./icons/foxwallet.js')).default,
-  getInterface: async () => ({
-    provider: createEIP1193Provider(window.foxwallet)
-  }),
-  platforms: ['mobile']
-}
-
-const Lif3Wallet: InjectedWalletModule = {
-  label: ProviderLabel.Lif3Wallet,
-  injectedNamespace: InjectedNameSpace.Ethereum,
-  checkProviderIdentity: ({ provider }) =>
-    !!provider && !!provider[ProviderIdentityFlag.Lif3Wallet],
-  getIcon: async () => (await import('./icons/lif3wallet.js')).default,
-  getInterface: async () => ({
-    provider: createEIP1193Provider(window.ethereum, {
-      wallet_switchEthereumChain: UNSUPPORTED_METHOD,
-      eth_selectAccounts: UNSUPPORTED_METHOD
-    })
-  }),
-  platforms: ['mobile']
-}
-
 const wallets = [
   zeal,
   exodus,
@@ -901,7 +882,6 @@ const wallets = [
   alphawallet,
   apexwallet,
   atoken,
-  bitget,
   bitpie,
   blockwallet,
   brave,
@@ -921,6 +901,8 @@ const wallets = [
   tally,
   rabby,
   mathwallet,
+  gamestop,
+  bitkeep,
   sequence,
   core,
   bitski,
@@ -938,10 +920,7 @@ const wallets = [
   fordefi,
   ronin,
   coin98wallet,
-  subwallet,
-  kayros,
-  foxwallet,
-  Lif3Wallet
+  subwallet
 ]
 
 export default wallets

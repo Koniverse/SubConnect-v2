@@ -1,5 +1,6 @@
-import type { Device, ProviderRpcErrorCode } from '@web3-onboard/common'
+import type { Device, ProviderRpcErrorCode } from '@subwallet-connect/common'
 import type { InjectedProvider, InjectedWalletModule } from './types.js'
+import DOMPurify from 'dompurify'
 
 export class ProviderRpcError extends Error {
   message: string
@@ -14,18 +15,19 @@ export class ProviderRpcError extends Error {
   }
 }
 
-export const defaultWalletUnavailableMsg = ({
-  label,
-  externalUrl
-}: InjectedWalletModule) =>
-  externalUrl
-    ? `Please <a href="${externalUrl}" target="_blank">install or switch to</a> ${label} to continue`
-    : `Please install or enable ${label} to continue`
+export const defaultWalletUnavailableMsg =
+    ({
+       label,
+       externalUrl
+     }: InjectedWalletModule) =>
+        externalUrl
+            ? `Please <a href="${externalUrl}" target="_blank">install</a> or enable ${label} to continue`
+            : `Please install or enable ${label} to continue`
 
 export const isWalletAvailable = (
-  provider: InjectedProvider,
-  checkProviderIdentity: InjectedWalletModule['checkProviderIdentity'],
-  device: Device
+    provider: InjectedProvider,
+    checkProviderIdentity: InjectedWalletModule['checkProviderIdentity'],
+    device: Device
 ): boolean => {
   // No injected providers exist.
   if (!provider) {
@@ -41,37 +43,21 @@ export const isWalletAvailable = (
   // example coinbase inj wallet pushes over-ridden wallets
   // into a providers array at window.ethereum
   return !!provider.providers?.some(provider =>
-    checkProviderIdentity({ provider, device })
+      checkProviderIdentity({ provider, device })
   )
 }
 
 export 
 function containsExecutableJavaScript(svgString: string): boolean {
   if (!svgString) return false
-  // Regular expression to match <script> tags
-  const scriptTagRegex = /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi
 
-  // Regular expression to match event handler attributes (e.g., onclick, onload)
-  const eventHandlerRegex = /\bon[a-z]+\s*=\s*["']?(?:javascript:)?/gi
+  // Use DOMPurify to detect whether any executable JavaScript or
+  // other dangerous content would be removed during sanitization.
+  // If DOMPurify removes anything, we treat the SVG as containing
+  // executable or otherwise unsafe content.
+  // Configure DOMPurify for SVG content.
+  DOMPurify.removed = []
+  DOMPurify.sanitize(svgString, { USE_PROFILES: { svg: true } })
 
-  // Regular expression to match href or xlink:href attributes containing "javascript:"
-  const hrefJavaScriptRegex = /\b(href|xlink:href)\s*=\s*["']?javascript:/gi
-
-  // Check for <script> tags
-  if (scriptTagRegex.test(svgString)) {
-    return true
-  }
-
-  // Check for event handlers
-  if (eventHandlerRegex.test(svgString)) {
-    return true
-  }
-
-  // Check for "javascript:" in href or xlink:href
-  if (hrefJavaScriptRegex.test(svgString)) {
-    return true
-  }
-
-  // No executable JavaScript found
-  return false
+  return Array.isArray(DOMPurify.removed) && DOMPurify.removed.length > 0
 }
