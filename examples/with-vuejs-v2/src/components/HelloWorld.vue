@@ -7,7 +7,6 @@
         <div class="avatar" />
         <div class="details">
           <div v-if="ens">{{ ens.name }}</div>
-          <div v-if="uns">{{ uns.name }}</div>
           <div v-if="address">{{ address }}</div>
 
           <span>Connected Wallet: {{ connectedWallet.label }}</span>
@@ -43,24 +42,6 @@ const web3Onboard = init({
       label: 'Ethereum Mainnet',
       rpcUrl,
     },
-    {
-      id: 42161,
-      token: 'ARB-ETH',
-      label: 'Arbitrum One',
-      rpcUrl: 'https://rpc.ankr.com/arbitrum'
-    },
-    {
-      id: '0xa4ba',
-      token: 'ARB',
-      label: 'Arbitrum Nova',
-      rpcUrl: 'https://nova.arbitrum.io/rpc'
-    },
-    {
-      id: '0x2105',
-      token: 'ETH',
-      label: 'Base',
-      rpcUrl: 'https://mainnet.base.org'
-    }
   ],
 });
 
@@ -100,14 +81,6 @@ export default {
         this.connectedWallet.accounts[0].ens?.name
       ) {
         return trunc(this.connectedWallet.accounts[0].ens);
-      }
-    },
-    uns: function () {
-      if (
-        this.connectedWallet.accounts &&
-        this.connectedWallet.accounts[0].uns?.name
-      ) {
-        return trunc(this.connectedWallet.accounts[0].uns);
       }
     },
   },
