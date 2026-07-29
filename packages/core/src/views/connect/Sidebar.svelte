@@ -1,8 +1,8 @@
 <script lang="ts">
   import { _ } from 'svelte-i18n'
   import {
-    defaultBnIcon,
-    poweredByBlocknative,
+    defaultSwIcon,
+    poweredBySubwallet,
     infoIcon
   } from '../../icons/index.js'
   import en from '../../i18n/en.json'
@@ -20,24 +20,25 @@
   const { subheading, paragraph } = defaultContent
 
   const { heading } =
-    defaultContent as i18n['connect']['selectingWallet']['sidebar']
+          defaultContent as i18n['connect']['selectingWallet']['sidebar']
 
   let windowWidth: number
 
   const appMetadata$ = state
-    .select('appMetadata')
-    .pipe(startWith(state.get().appMetadata), shareReplay(1))
+          .select('appMetadata')
+          .pipe(startWith(state.get().appMetadata), shareReplay(1))
 </script>
 
 <style>
   .sidebar {
     --background-color: var(
-      --onboard-connect-sidebar-background,
-      var(--w3o-foreground-color, none)
+            --onboard-connect-sidebar-background,
+            var(--w3o-foreground-color, none)
     );
     --text-color: var(--onboard-connect-sidebar-color, inherit);
     --border-color: var(--onboard-connect-sidebar-border-color, inherit);
-
+    height: 408px;
+    margin: auto;
     display: flex;
     flex-flow: column;
     gap: 1rem;
@@ -62,8 +63,7 @@
 
   .icon-container {
     display: flex;
-    height: 3.5rem;
-    width: auto;
+    height: fit-content;
     min-width: 3.5rem;
     max-width: 100%;
   }
@@ -75,11 +75,16 @@
 
   .subheading {
     line-height: 1rem;
+    margin-top: var(--spacing-3);
   }
 
   .description {
     line-height: 1.25rem;
-    font-size: var(--onboard-font-size-6, var(--font-size-6));
+    font-weight: 500;
+    font-style: normal;
+    color: var(--gray-100);
+    opacity: .65;
+    font-size: var(--onboard-font-size-6, var(--font-size-7));
   }
 
   img {
@@ -97,22 +102,22 @@
     height: 8px;
     border-radius: 8px;
     background: var(
-      --onboard-connect-sidebar-progress-background,
-      var(--onboard-gray-700, var(--gray-700))
+            --onboard-connect-sidebar-progress-background,
+            var(--onboard-gray-700, var(--gray-700))
     );
     transition: background 250ms ease-in-out;
   }
 
   .indicator.on {
     background: var(
-      --onboard-connect-sidebar-progress-color,
-      var(--action-color)
+            --onboard-connect-sidebar-progress-color,
+            var(--success-500)
     );
     border: 2px solid
-      var(
-        --onboard-connect-sidebar-progress-background,
-        var(--onboard-gray-700, var(--gray-700))
-      );
+    var(
+            --onboard-connect-sidebar-progress-background,
+            var(--onboard-gray-700, var(--gray-700))
+    );
   }
 
   .join {
@@ -121,37 +126,40 @@
     right: 4px;
     height: 2px;
     background: var(
-      --onboard-connect-sidebar-progress-background,
-      var(--onboard-gray-700, var(--gray-700))
+            --onboard-connect-sidebar-progress-background,
+            var(--onboard-gray-700, var(--gray-700))
     );
     transition: background 250ms ease-in-out;
   }
 
   .join.active {
     background: var(
-      --onboard-connect-sidebar-progress-color,
-      var(--action-color)
+            --onboard-connect-sidebar-progress-color,
+            var(--success-500)
     );
   }
   .no-link {
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 0.25rem 0.5rem 0.25rem 0.75rem;
     gap: 0.25rem;
     font-size: var(--onboard-font-size-6, var(--font-size-6));
   }
 
   .info-icon {
     width: 1.25rem;
-    display: flex;
+    color: var(
+            --onboard-link-color,
+            var(--onboard-primary-500, var(--primary-2))
+    );
+    display: inline-flex;
     align-items: center;
   }
 
   @media all and (min-width: 768px) {
     .sidebar {
       max-width: 280px;
-      border-right: 1px solid;
+      border-right: 3px solid;
 
       border-color: var(--border-color);
       background: var(--background-color);
@@ -166,6 +174,19 @@
     .indicators {
       margin-bottom: 0.25rem;
     }
+  }
+
+
+  .powered-by-container {
+    color: rgba(255, 255, 255, 0.65);
+    padding: 0.75rem;
+    font-size: 12px;
+    text-decoration: none;
+    line-height: 20px;
+    font-weight: 500;
+    display: flex;
+    gap: 4px;
+    align-items: center;
   }
 </style>
 
@@ -183,7 +204,7 @@
             <img src={$appMetadata$.logo || $appMetadata$.icon} alt="logo" />
           {/if}
         {:else}
-          {@html defaultBnIcon}
+          {@html defaultSwIcon}
         {/if}
       </div>
       {#if $_(`connect.${step}.sidebar.header`, { default: '' })}
@@ -208,48 +229,50 @@
       })}
     </div>
     {#if !connect.removeIDontHaveAWalletInfoLink}
+      <div class="no-link">
+      <div class="info-icon">{@html infoIcon}</div>
       <a
-        href={connect.iDontHaveAWalletLink ||
-          'https://ethereum.org/en/wallets/find-wallet/#main-content'}
-        target="_blank"
-        rel="noreferrer noopener"
-        class="no-link"
-        >{$_('connect.selectingWallet.sidebar.IDontHaveAWallet', {
-          default: en.connect.selectingWallet.sidebar.IDontHaveAWallet
-        })}
-        <div class="info-icon">{@html infoIcon}</div></a
+              href={connect.iDontHaveAWalletLink ||
+          'https://www.subwallet.app/download.html'}
+              target="_blank"
+              rel="noreferrer noopener"
+      >{$_('connect.selectingWallet.sidebar.IDontHaveAWallet', {
+        default: en.connect.selectingWallet.sidebar.IDontHaveAWallet
+      })}
+        </a
       >
+      </div>
     {/if}
     {#if windowWidth < MOBILE_WINDOW_WIDTH}
       <div class="indicators flex items-center">
         <div class="indicator relative" class:on={true} />
         <div
-          class:active={step !== 'selectingWallet'}
-          class="join relative"
-          style={`${
+                class:active={step !== 'selectingWallet'}
+                class="join relative"
+                style={`${
             step !== 'selectingWallet'
               ? 'right: 4px; width: 52px;'
               : 'right: 2px; width: 54px;'
           }`}
         />
         <div
-          class="indicator relative"
-          style={`right: 8px;`}
-          class:on={step !== 'selectingWallet'}
+                class="indicator relative"
+                style={`right: 8px;`}
+                class:on={step !== 'selectingWallet'}
         />
         <div
-          class:active={step === 'connectedWallet'}
-          class="join relative"
-          style={`${
+                class:active={step === 'connectedWallet'}
+                class="join relative"
+                style={`${
             step === 'connectedWallet'
               ? 'right: 12px; width: 52px;'
               : 'right: 10px; width: 54px;'
           }`}
         />
         <div
-          style={`right: 16px;`}
-          class="indicator relative"
-          class:on={step === 'connectedWallet'}
+                style={`right: 16px;`}
+                class="indicator relative"
+                class:on={step === 'connectedWallet'}
         />
       </div>
     {/if}
@@ -258,32 +281,32 @@
     <div class="indicators flex items-center">
       <div class="indicator relative" class:on={true} />
       <div
-        class:active={step !== 'selectingWallet'}
-        class="join relative"
-        style={`right: 2px; ${
+              class:active={step !== 'selectingWallet'}
+              class="join relative"
+              style={`right: 2px; ${
           step !== 'selectingWallet' ? 'width: 78px;' : 'width: 82px;'
         }`}
       />
       <div
-        class="indicator relative"
-        style={`right: 4px;`}
-        class:on={step !== 'selectingWallet'}
+              class="indicator relative"
+              style={`right: 4px;`}
+              class:on={step !== 'selectingWallet'}
       />
       <div
-        class:active={step === 'connectedWallet'}
-        class="join relative"
-        style={`right: 6px; ${
+              class:active={step === 'connectedWallet'}
+              class="join relative"
+              style={`right: 6px; ${
           step === 'connectedWallet' ? 'width: 74px;' : 'width: 81px;'
         }`}
       />
       <div
-        style={`right: 8px;`}
-        class="indicator relative"
-        class:on={step === 'connectedWallet'}
+              style={`right: 8px;`}
+              class="indicator relative"
+              class:on={step === 'connectedWallet'}
       />
     </div>
   {/if}
-  <div>
-    {@html poweredByBlocknative}
+  <div class="powered-by-container">
+    Polkadot version by {@html poweredBySubwallet}
   </div>
 </div>

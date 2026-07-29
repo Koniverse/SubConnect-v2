@@ -1,5 +1,5 @@
 import type { SvelteComponent } from 'svelte'
-
+import type { InjectedMetadata } from '@polkadot/extension-inject/types';
 import type {
   AppMetadata,
   Device,
@@ -8,15 +8,17 @@ import type {
   WalletModule,
   Chain,
   TokenSymbol,
-  ChainWithDecimalId
-} from '@web3-onboard/common'
-
-import type gas from '@web3-onboard/gas'
-import type unstoppableResolution from '@web3-onboard/unstoppable-resolution'
-import type { TransactionPreviewAPI } from '@web3-onboard/transaction-preview'
+  ChainWithDecimalId, AccountAddress, SubstrateProvider
+} from '@subwallet-connect/common'
+import type { WalletConnectModal } from '@walletconnect/modal';
+import type gas from '@subwallet-connect/gas'
+import type unstoppableResolution from '@subwallet-connect/unstoppable-resolution'
+import type { TransactionPreviewAPI } from '@subwallet-connect/transaction-preview'
 
 import type en from './i18n/en.json'
 import type { EthereumTransactionData, Network } from 'bnc-sdk'
+import type { Signer } from  '@polkadot/types/types';
+import type { WalletConnectModalConfig } from '@walletconnect/modal/dist/_types/src/client';
 
 export interface InitOptions {
   /**
@@ -84,7 +86,12 @@ export interface InitOptions {
    * address resolution similar to that of ens (Ethereum Name Service)
    * ENS resolution will take president if available
    */
-  unstoppableResolution?: typeof unstoppableResolution
+  unstoppableResolution?: typeof unstoppableResolution,
+
+  wcConfigOption ?: WalletConnectModalConfig
+
+  chainsPolkadot: Chain[]
+
 }
 
 export type Theme = ThemingMap | BuiltInThemes | 'system'
@@ -98,10 +105,11 @@ export type ThemingMap = {
   '--w3o-text-color'?: string
   '--w3o-border-color'?: string
   '--w3o-action-color'?: string
-  '--w3o-border-radius'?: string
+  '--w3o-border-radius'?: string,
+  '--w3o-background-color-item'?: string,
 }
 export interface ConnectOptions {
-  autoSelect?: { label: string; disableModals: boolean }
+  autoSelect?: { label: string; disableModals: boolean, type : WalletState['type'] }
 }
 
 export interface ConnectOptionsString {
@@ -109,7 +117,8 @@ export interface ConnectOptionsString {
 }
 
 export interface DisconnectOptions {
-  label: string // wallet name to disconnect
+  label: string,
+  type: 'substrate' | 'evm'// wallet name to disconnect
 }
 
 export interface WalletWithLoadedIcon extends Omit<WalletModule, 'getIcon'> {
@@ -117,7 +126,7 @@ export interface WalletWithLoadedIcon extends Omit<WalletModule, 'getIcon'> {
 }
 
 export interface WalletWithLoadingIcon
-  extends Omit<WalletWithLoadedIcon, 'icon'> {
+    extends Omit<WalletWithLoadedIcon, 'icon'> {
   icon: Promise<string>
 }
 
@@ -129,12 +138,15 @@ export type ConnectedChain = {
 export interface WalletState {
   label: string //  wallet name
   icon: string // wallet icon svg string
-  provider: EIP1193Provider
+  provider: EIP1193Provider | SubstrateProvider
   accounts: Account[]
   // in future it will be possible that a wallet
   // is connected to multiple chains at once
   chains: ConnectedChain[]
-  instance?: unknown
+  instance?: unknown,
+  signer ?: Signer | undefined,
+  metadata ?: InjectedMetadata,
+  type : 'evm' | 'substrate'
 }
 
 export type Account = {
@@ -143,7 +155,9 @@ export type Account = {
   uns: Uns | null
   balance: Balances | null
   secondaryTokens?: SecondaryTokenBalances[] | null
+  message ?: string
 }
+
 
 export type Balances = Record<TokenSymbol, string> | null
 
@@ -254,19 +268,20 @@ export type ConnectModalOptions = {
    */
   removeIDontHaveAWalletInfoLink?: boolean
   /**
-   * @deprecated Has no effect unless `@web3-onboard/unstoppable-resolution`
+   * @deprecated Has no effect unless `@subwallet-connect/unstoppable-resolution`
    * package has been added and passed into the web3-onboard initialization
-   * In this case remove the `@web3-onboard/unstoppable-resolution` package
+   * In this case remove the `@subwallet-connect/unstoppable-resolution` package
    * to remove unstoppableDomain resolution support
    */
   disableUDResolution?: boolean
 }
 
 export type CommonPositions =
-  | 'topRight'
-  | 'bottomRight'
-  | 'bottomLeft'
-  | 'topLeft'
+    | 'topRight'
+    | 'bottomRight'
+    | 'bottomLeft'
+    | 'topLeft'
+    | 'topCenter'
 
 export type AccountCenterPosition = CommonPositions
 
@@ -282,13 +297,13 @@ export type AccountCenter = {
    */
   hideTransactionProtectionBtn?: boolean
   /**
-   * Controls the visibility of the 'Enable Transaction Protection' button 
+   * Controls the visibility of the 'Enable Transaction Protection' button
    * within the expanded Account Center.
    * - When set to false (default), the button is visible.
    * - When set to true, the button is hidden.
-   * This setting can be configured globally for the Account Center, or 
+   * This setting can be configured globally for the Account Center, or
    * separately for different interfaces like desktop/mobile.
-   * defaults to 
+   * defaults to
    * `docs.blocknative.com/blocknative-mev-protection/transaction-boost-alpha`
    * Use this property to override the default link to give users
    * more information about transaction protection and the RPC be set
@@ -308,13 +323,13 @@ export type AccountCenterOptions = {
   desktop: Omit<AccountCenter, 'expanded'>
   mobile: Omit<AccountCenter, 'expanded'>
   /**
-   * Controls the visibility of the 'Enable Transaction Protection' button 
+   * Controls the visibility of the 'Enable Transaction Protection' button
    * within the expanded Account Center.
    * - When set to false (default), the button is visible.
    * - When set to true, the button is hidden.
-   * This setting can be configured globally for the Account Center, or 
+   * This setting can be configured globally for the Account Center, or
    * separately for different interfaces like desktop/mobile.
-   * defaults to 
+   * defaults to
    * `docs.blocknative.com/blocknative-mev-protection/transaction-boost-alpha`
    * Use this property to override the default link to give users
    * more information about transaction protection and the RPC be set
@@ -358,7 +373,7 @@ export type Notify = {
    * Or return undefined for a default notification
    */
   transactionHandler: (
-    event: EthereumTransactionData
+      event: EthereumTransactionData
   ) => TransactionHandlerReturn
   /**
    * Position of notifications that defaults to the same position as the
@@ -382,7 +397,7 @@ export type NotifyOptions = {
 export type Notification = {
   id: string
   key: string
-  network: Network
+  network: Network | string
   startTime?: number
   /**
    * to completely customize the message shown
@@ -418,11 +433,11 @@ export type Notification = {
 export type TransactionHandlerReturn = CustomNotification | boolean | void
 
 export type CustomNotification = Partial<
-  Omit<Notification, 'startTime' | 'network' | 'id' | 'key'>
+    Omit<Notification, 'startTime' | 'network' | 'id' | 'key'>
 >
 
 export type CustomNotificationUpdate = Partial<
-  Omit<Notification, 'startTime' | 'network'>
+    Omit<Notification, 'startTime' | 'network'>
 >
 
 export type NotificationType = 'pending' | 'success' | 'error' | 'hint'
@@ -435,7 +450,7 @@ export interface UpdateNotification {
 }
 
 export interface PreflightNotificationsOptions {
-  sendTransaction?: () => Promise<string | void>
+  sendTransaction?: (fn: (hash: string) => void) => Promise<string | void>
   estimateGas?: () => Promise<string>
   gasPrice?: () => Promise<string>
   balance?: string | number
@@ -451,22 +466,23 @@ export interface TxDetails {
 
 // ==== ACTIONS ==== //
 export type Action =
-  | AddChainsAction
-  | UpdateChainsAction
-  | AddWalletAction
-  | UpdateWalletAction
-  | RemoveWalletAction
-  | ResetStoreAction
-  | UpdateAccountAction
-  | UpdateAccountCenterAction
-  | SetWalletModulesAction
-  | SetLocaleAction
-  | UpdateNotifyAction
-  | AddNotificationAction
-  | RemoveNotificationAction
-  | UpdateAllWalletsAction
-  | UpdateConnectModalAction
-  | UpdateAppMetadataAction
+    | AddChainsAction
+    | UpdateChainsAction
+    | AddWalletAction
+    | UpdateWalletAction
+    | RemoveWalletAction
+    | ResetStoreAction
+    | UpdateAccountAction
+    | UpdateAccountCenterAction
+    | SetWalletModulesAction
+    | SetLocaleAction
+    | UpdateNotifyAction
+    | AddNotificationAction
+    | RemoveNotificationAction
+    | UpdateAllWalletsAction
+    | UpdateConnectModalAction
+    | UpdateAppMetadataAction
+    | SendSignMessage
 
 export type AddChainsAction = { type: 'add_chains'; payload: Chain[] }
 export type UpdateChainsAction = { type: 'update_chains'; payload: Chain }
@@ -474,12 +490,12 @@ export type AddWalletAction = { type: 'add_wallet'; payload: WalletState }
 
 export type UpdateWalletAction = {
   type: 'update_wallet'
-  payload: { id: string } & Partial<WalletState>
+  payload: { id: string, type : WalletState['type'] } & Partial<WalletState>
 }
 
 export type RemoveWalletAction = {
   type: 'remove_wallet'
-  payload: { id: string }
+  payload: { id: string, type : WalletState['type'] }
 }
 
 export type ResetStoreAction = {
@@ -489,7 +505,7 @@ export type ResetStoreAction = {
 
 export type UpdateAccountAction = {
   type: 'update_account'
-  payload: { id: string; address: string } & Partial<Account>
+  payload: { id: string; address: string; walletType: WalletState['type'] } & Partial<Account>
 }
 
 export type UpdateAccountCenterAction = {
@@ -537,6 +553,11 @@ export type UpdateAppMetadataAction = {
   payload: AppMetadata | Partial<AppMetadata>
 }
 
+export type SendSignMessage = {
+  type : 'send_sign_message',
+  payload : string
+}
+
 // ==== MISC ==== //
 export type ChainStyle = {
   icon: string
@@ -566,4 +587,26 @@ export type WalletPermission = {
   }[]
 
   date: number
+}
+
+export type WalletConnectState = {
+  signer ?: Signer,
+  metadata ?: InjectedMetadata
+  address : AccountAddress[]
+}
+
+export type ModalQrConnect = {
+  isOpen : boolean,
+  modal ?: WalletConnectModal
+}
+
+export type PlatformType = 'Extension' | 'WebApp' | 'Cold Wallet' | 'QRcode' | 'Dapp' | 'Mobile';
+
+export interface WalletStateDeviceInterface  {
+  platform : PlatformType[],
+  namespace?: string
+}
+
+export interface CustomWindow extends Window  {
+  ethereum: EIP1193Provider & Record<string, boolean | undefined>
 }

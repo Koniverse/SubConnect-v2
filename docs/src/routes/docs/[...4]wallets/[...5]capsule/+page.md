@@ -1,47 +1,68 @@
-# Capsule
+# Para
 
-## Wallet module for connecting Capsule to web3-onboard
+## Wallet module for connecting Para Embedded Wallets to web3-onboard
 
-[Capsule](https://usecapsule.com/) is a signing solution that you can use to create secure embedded MPC wallets with just an email or social login that are recoverable, portable, and permissioned across different crypto applications, so your users don't need to create different signers or contract accounts for every app they use.
+[Para](https://getpara.com/) is a signing solution that you can use to create secure embedded MPC wallets to onboard your users with just an email or social login. Para wallets are recoverable, portable, and permissioned across different crypto applications, so your users don't need to create different signers or contract accounts for every app they use
 
-Adding the Capsule Module to web3onboard gives your users the ability to log in with Capsule wallets created elsewhere. You can also [request a Capsule API Key](https://form.typeform.com/to/hLaJeYJW) to allow users to easily create embedded wallets within web3onboard without any extra integration steps.
+If you'd like to use Para's full functionality within the web3onboard package without any extra integration steps, you can also [request a Para API Key](https://getpara.com/api) and use it with this package.
 
-To learn more, check out the [Capsule Developer Docs](https://docs.usecapsule.com/)
+To learn more, check out the [Para Developer Docs](https://docs.getpara.com/)
 
 ### Install
 
-`yarn add @web3-onboard/capsule`
+<Tabs values={['yarn', 'npm', 'pnpm']}>
+<TabPanel value="yarn">
+
+```sh copy
+yarn add @web3-onboard/para
+```
+
+</TabPanel>
+<TabPanel value="npm">
+
+```sh copy
+npm install @web3-onboard/para
+```
+
+</TabPanel>
+<TabPanel value="pnpm">
+
+```sh copy
+pnpm install @web3-onboard/para
+```
+
+</TabPanel>
+</Tabs>
 
 ## Options
 
+For configuration options, check out the [Integration Guide Docs](https://docs.getpara.com/integration-guide)
+
 ```typescript
-type CapsuleInitOptions = {
-  environment: Environment
+type ParaInitOptions = {
+  environment: string
+  apiKey: string
+  /** @optional para object opts */
+  constructorOpts?: Partial<ConstructorOpts>
   appName: string
-  apiKey?: string
+  /** @optional para modal props */
+  modalProps?: Partial<ParaModalPropsForInit>
 }
 ```
-
-`environment` - The environment to which you want to connect, either `Environment.DEVELOPMENT` for testnets and development only or `Environment.PRODUCTION` for production use.
-`appName` - Your Application's name - displayed in the modal when your users are prompted to log in.
-`apiKey` - Your Capsule API Key. Required for new user creation, but not required if you are only allowing users to log in. To get an API key, fill out [this form](https://form.typeform.com/to/hLaJeYJW).
 
 ## Usage
 
 ```typescript
 import Onboard from '@web3-onboard/core'
-import capsuleModule from '@web3-onboard/capsule'
+import Para, { Environment } from '@getpara/react-sdk';
+import paraModule from '@web3-onboard/para'
 
-// initialize the module with options
-const capsule = capsuleModule()
-
-const onboard = Onboard({
-  // ... other Onboard options
-  wallets: [
-    capsule
-    //... other wallets
-  ]
-})
+// initialize para
+const para = new Para(
+  Environment.BETA,  // for production, use ENVIRONMENT.PROD
+  "YOUR_API_KEY"
+  { opts }    // find these at docs.getpara.com
+);
 
 const connectedWallets = await onboard.connectWallet()
 console.log(connectedWallets)

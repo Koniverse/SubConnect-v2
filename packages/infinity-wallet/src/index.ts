@@ -1,4 +1,4 @@
-import type { WalletInit, EIP1193Provider } from '@web3-onboard/common'
+import type { WalletInit, EIP1193Provider } from '@subwallet-connect/common'
 import { openInfinityWallet } from '@infinitywallet/infinity-connector'
 import { CustomWindow } from './types.js'
 declare const window: CustomWindow
@@ -12,6 +12,7 @@ function infinityWallet(options?: InfinityWalletOptions): WalletInit {
 
   return () => {
     return {
+      type : 'evm',
       label: 'Infinity Wallet',
       getIcon: async () => (await import('./icon.js')).default,
       getInterface: async () => {
@@ -21,7 +22,7 @@ function infinityWallet(options?: InfinityWalletOptions): WalletInit {
 
         // check if Infinity Wallet is injected into window.ethereum
         if (ethereumInjectionExists && window['ethereum'].isInfinityWallet) {
-          provider = window['ethereum']
+          provider = window.infinityWallet
         } else {
           openInfinityWallet(window.location.href, options?.chainId)
           throw new Error(
